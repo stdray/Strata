@@ -470,7 +470,7 @@ public:
             refresh_peers_locked();   // (a replica may have parked a conversation since the last look)
             m = best_locked(prompt, images, cvec
 #ifdef STRATA_WITH_LOOP
-                            , loop_key
+                            , loop_key, lora
 #endif
                             );
         }
@@ -679,18 +679,18 @@ private:
     template <class Token>
 #ifdef STRATA_WITH_LOOP
     ConversationCache::Match best_locked(const std::vector<Token>& prompt, const std::vector<ConversationImageKey>& images,
-                                         bool cvec, uint64_t loop_key = 0) const {
+                                         bool cvec, uint64_t loop_key = 0, bool lora = true) const {
 #else
     ConversationCache::Match best_locked(const std::vector<Token>& prompt, const std::vector<ConversationImageKey>& images,
-                                         bool cvec) const {
+                                         bool cvec, bool lora = true) const {
 #endif
         ConversationCache::Match m;
         for (size_t i = entries_.size(); i-- > 0;) {
             const Entry& e = entries_[i];
 #ifdef STRATA_WITH_LOOP
-            if (e.cvec != cvec || e.loop_key != loop_key) continue;
+            if (e.cvec != cvec || e.loop_key != loop_key || e.lora != lora) continue;
 #else
-            if (e.cvec != cvec) continue;
+            if (e.cvec != cvec || e.lora != lora) continue;
 #endif
             auto consider = [&](const ConversationCheckpoint& c, bool live) {
                 const int64_t n = conversation_prefix(c, prompt, images);
